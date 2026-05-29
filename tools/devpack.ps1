@@ -25,7 +25,8 @@ Write-Host
 Write-Host "Building packages with BuildNumber $buildNumber"
 
 $rootPath = Split-Path -Parent $PSScriptRoot
-$projects = @("$rootPath/samples/FunctionApp/FunctionApp.csproj")
+#$projects = @("$rootPath/samples/FunctionApp/FunctionApp.csproj")
+$projects = @("$rootPath/samples/Async2FunctionApp/Async2FunctionApp.csproj")
 $sdkProject = "$rootPath/build/DotNetWorker.Core.slnf"
 
 if($E2E -eq $true)
