@@ -1,5 +1,10 @@
 <Project>
 
+  <!-- Enable the runtime-async compiler feature when opted in, but only for net11.0 builds. -->
+  <PropertyGroup Condition="'$(EnableRuntimeAsync)' == 'true' and '$(TargetFramework)' == 'net11.0'">
+    <Features>$(Features);runtime-async=on</Features>
+  </PropertyGroup>
+
   <Import Project="$(MSBuildThisFileDirectory)eng/build/SharedReferences.targets" />
   <Import Project="$(MSBuildThisFileDirectory)eng/build/Pack.targets" />
   <Import Project="$(MSBuildThisFileDirectory)eng/build/RepositoryInfo.targets" />

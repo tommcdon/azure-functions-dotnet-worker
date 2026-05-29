@@ -10,6 +10,13 @@
     [Switch]
     $SkipBuildOnPack,
     [Parameter(Mandatory=$false)]
+    [Switch]
+    $RuntimeAsync,
+    [Parameter(Mandatory=$false)]
+    [ValidateSet("Debug", "Release")]
+    [String]
+    $Configuration = "Debug",
+    [Parameter(Mandatory=$false)]
     [string[]]
     $AdditionalPackArgs = @()
 )
@@ -44,6 +51,16 @@ if ($SkipBuildOnPack -eq $true)
   $AdditionalPackArgs += "--no-build"
 }
 
+# When enabled, turn on the runtime-async compiler feature (only applied to net11.0 builds).
+$runtimeAsyncArgs = @()
+if ($RuntimeAsync -eq $true)
+{
+  $runtimeAsyncArgs += "-p:EnableRuntimeAsync=true"
+  Write-Host "runtime-async feature enabled (net11.0 builds only)"
+}
+
+Write-Host "Using build configuration: $Configuration"
+
 $localPack = "$rootPath/local"
 if (!(Test-Path $localPack))
 {
@@ -52,7 +69,7 @@ if (!(Test-Path $localPack))
 Write-Host
 Write-Host "---Updating projects with local SDK pack---"
 Write-Host "Packing Core .NET Worker projects to $localPack"
-& "dotnet" "pack" $sdkProject "-p:PackageOutputPath=$localPack" "-nologo" "-p:VersionSuffix=$buildNumber" $AdditionalPackArgs
+& "dotnet" "pack" $sdkProject "-p:PackageOutputPath=$localPack" "-nologo" "-c" $Configuration "-p:VersionSuffix=$buildNumber" $runtimeAsyncArgs $AdditionalPackArgs
 Write-Host
 
 foreach ($project in $projects) {
@@ -74,6 +91,6 @@ foreach ($project in $projects) {
     & "dotnet" "nuget" "add" "source" $localPack "--name" "local" "--configfile" "$configFile"
     Write-Host "Building $project"
 
-    & "dotnet" "build" $project "-nologo" "-p:TestBuild=true"
+    & "dotnet" "build" $project "-nologo" "-c" $Configuration "-p:TestBuild=true" $runtimeAsyncArgs
     Write-Host "------"
 }

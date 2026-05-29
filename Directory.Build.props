@@ -16,6 +16,11 @@
   </PropertyGroup>
 
   <PropertyGroup>
+    <!-- Opt-in toggle for the runtime-async compiler feature. Only applied to net11.0 builds (see Directory.Build.targets). -->
+    <EnableRuntimeAsync Condition="'$(EnableRuntimeAsync)' == ''">false</EnableRuntimeAsync>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <ContinuousIntegrationBuild>false</ContinuousIntegrationBuild>
     <ContinuousIntegrationBuild Condition="'$(TF_BUILD)' == 'true'">true</ContinuousIntegrationBuild>
     <CI>$(ContinuousIntegrationBuild)</CI>
